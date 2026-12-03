@@ -57,14 +57,14 @@ We also support other platforms:
 
 ## 📚 Documentation
 
-For documentation and API reference visit our [quick start guide](https://bolt-gaming-docs.vercel.app/guide/checkout-quickstart.html).
+For documentation and API reference visit our [quick start guide](https://bolt-gaming-docs.vercel.app/guide/quickstart.html).
 
 ## 💰 Why Bolt
 
 Only with Bolt do you get **2.1% + $0.30 on all transactions**. That's 10x better than traditional app stores which take 30% of your revenue! That's the fair and transparent pricing you get with Bolt.
 
 <p style="font-size:12px;font-style:italic;opacity:85%">
-<strong>Disclaimer:</strong> Fees are subject to change but will continue to remain highly competitive. See <a href="https://www.bolt.com/pricing">bolt.com/pricing</a> for up-to-date rates and visit  <a href="https://www.bolt.com/end-user-terms">bolt.com/end-user-terms</a> for end user terms and conditions.
+<strong>Disclaimer:</strong> Fees are subject to change but will continue to remain highly competitive. See <a href="https://www.boltapp.com/pricing">boltapp.com/pricing</a> for up-to-date rates and visit  <a href="https://www.boltapp.com/end-user-terms">boltapp.com/end-user-terms</a> for end user terms and conditions.
 </p>
 
 ## 🛠️ Prerequisites
@@ -73,7 +73,7 @@ You need 3 things to get started:
 
 1. **Existing Web App:** You will need a web application (React, Vue, Angular, or vanilla JavaScript)
 2. **Backend Server:** You will need to bring your own backend server (any language)
-3. **Bolt Merchant Account:** Dashboard access to manage your gaming store ([signup](https://merchant.bolt.com/onboarding/get-started/gaming) or [login](https://merchant.bolt.com/))
+3. **Bolt Merchant Account:** Dashboard access to manage your gaming store ([signup](https://merchant.boltapp.com/onboarding/get-started/gaming) or [login](https://merchant.boltapp.com/))
 
 ## 📦 Installation
 
@@ -124,7 +124,7 @@ There is a sample integration in the `examples/` folder.
 
 You will need to bring your own backend server to complete integration.
 
-- [**Quick Start**](https://bolt-gaming-docs.vercel.app/guide/checkout-quickstart.html): View our quickstart guide to get the API running
+- [**Quick Start**](https://bolt-gaming-docs.vercel.app/guide/quickstart.html): View our quickstart guide to get the API running
 - [**Example Server**](https://github.com/BoltApp/bolt-gameserver-sample): We also have a sample server in NodeJS for your reference during implementation
 
 #### Initialize the SDK
@@ -136,8 +136,8 @@ either `gameId` or `publishableKey` is missing.
 import { BoltSDK } from '@boltpay/bolt-js'
 
 await BoltSDK.initialize({
-  gameId: import.meta.env.BOLT_GAME_ID,
-  publishableKey: import.meta.env.BOLT_PUBLISHABLE_KEY,
+  gameId: 'your-game-id',
+  publishableKey: 'your-publishable-key',
 })
 ```
 
@@ -148,7 +148,7 @@ await BoltSDK.initialize({
 ```ts
 import type { PaymentLinkSession } from '@boltpay/bolt-js'
 
-// What `openCheckout` resolves to:
+// What `openCheckout` resolves to (PaymentLinkSession | undefined):
 //   paymentLinkId  string
 //   paymentLinkUrl string
 //   status         'pending' | 'successful' | 'expired' | 'abandoned'
@@ -159,7 +159,9 @@ declare const session: PaymentLinkSession
 ```
 
 `openCheckout` resolves when the shopper closes the checkout, not when they pay. The session it
-returns reads `abandoned` if the window was dismissed. A completed payment arrives as an event:
+returns reads `abandoned` if the window was dismissed. To learn whether the shopper paid, fetch the
+payment link from your own backend and pass the response to `resolveSession`. That call emits
+`payment-link-succeeded` (or `payment-link-failed`); the SDK never emits it on its own:
 
 ```ts
 import { BoltSDK } from '@boltpay/bolt-js'
@@ -167,6 +169,15 @@ import { BoltSDK } from '@boltpay/bolt-js'
 BoltSDK.on('payment-link-succeeded', ({ session }) => {
   console.log('Paid:', session.paymentLinkId)
 })
+
+const session = await BoltSDK.gaming.openCheckout(checkoutUrl)
+if (session) {
+  // Your backend fetches the payment link from the Bolt API.
+  const response = await fetch(
+    `/api/payment-links/${session.paymentLinkId}`
+  ).then(r => r.json())
+  BoltSDK.gaming.resolveSession(response)
+}
 ```
 
 #### Framework Integration Examples
@@ -222,8 +233,8 @@ const handlePayment = async () => {
 
 #### Advertisement Integration
 
-The SDK also provides support for displaying advertisements to users. `openAd` resolves the ad to
-show from the `gameId` you initialized with, so it takes options only:
+The SDK also provides support for displaying advertisements to users. `openAd` resolves the ad from
+the config you initialized with, so it takes options only:
 
 ```ts
 import { BoltSDK } from '@boltpay/bolt-js'
@@ -310,4 +321,4 @@ const handleAdDisplay = async () => {
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
