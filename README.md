@@ -1,10 +1,37 @@
 # Bolt JavaScript SDK
 
-<img src="https://github.com/BoltApp/bolt-gameserver-sample/blob/main/public/banner-javascript.png?raw=true" />
+Build a storefront that can change one card, or add Bolt payments to a game. Choose the smallest integration that does what you need.
 
-## What is this?
+| I want to... | Start here |
+|---|---|
+| Try a personalized card with sample data | [Run the Familiar preview](#try-familiar-locally) |
+| Understand the decision fields and proposed HTTP API | [Read the Familiar guide](docs/familiar.md) |
+| Open checkout or load an ad | [Initialize the full browser SDK](#initialize-the-sdk) |
 
-Native JavaScript/TypeScript support for Bolt Web Payments. A programmatic way to provide out-of-app purchases and subscriptions.
+## Try Familiar locally
+
+**Developer preview on this branch.** No account, API key or live customer data required. The example uses this repository's build, not the package currently on npm.
+
+From the repository root with Node 24 and npm, run the following commands. Use a clean checkout so the install cannot change another project's dependencies.
+
+```sh
+npm install --ignore-scripts --no-save
+npm run build
+node examples/familiar.mjs
+```
+
+You should see the default card, a return visit and two ways back to the default.
+
+```text
+No decision → Outerwear
+Return visit → Trail jacket
+Expired → Outerwear
+Permission withdrawn → Outerwear
+```
+
+Change the jacket's title in [the example](examples/familiar.mjs) and rerun the last command. Only the return visit changes. [Wire the selector into your page](docs/familiar.md#select-a-card) when you are ready.
+
+## Bolt for games
 
 We also support other platforms:
 
@@ -59,7 +86,7 @@ We also support other platforms:
 
 For documentation and API reference visit our [quick start guide](https://bolt-gaming-docs.vercel.app/guide/quickstart.html).
 
-## 💰 Why Bolt
+## Gaming payment pricing
 
 Only with Bolt do you get **2.1% + $0.30 on all transactions**. That's 10x better than traditional app stores which take 30% of your revenue! That's the fair and transparent pricing you get with Bolt.
 
@@ -142,40 +169,6 @@ await BoltSDK.initialize({
   publishableKey: 'your-publishable-key',
 })
 ```
-
-#### Familiar storefront preview
-
-For a smaller browser build, import only the Familiar entry point. This local
-preview chooses from approved cards supplied by your app. It does not perform
-recognition, persist a profile or create a charge.
-
-```ts
-import { BoltSDK } from '@boltpay/bolt-js/familiar'
-
-await BoltSDK.initialize({
-  appId: 'your-app-id',
-  publishableKey: 'your-publishable-key',
-})
-
-const card = BoltSDK.familiar.select({
-  original: { image: 'ridge', title: 'Outerwear', subtitle: 'See all styles' },
-  variants: {
-    trail: { image: 'jacket', title: 'Trail jacket', subtitle: 'See sizes' },
-  },
-  permitted: privacy.allowsPersonalization(),
-  decision: approvedStoreDecision,
-})
-```
-
-The merchant supplies the privacy adapter and a short-lived decision with
-`appId`, `variant` and `expiresAtMs` (Unix milliseconds). Check permission before
-obtaining a decision. On withdrawal or expiry, restore the original immediately.
-Render plain text and map image keys to approved assets. Server-side authorization
-and shop isolation are required independently of this display helper.
-
-To add the full SDK, replace the import with `@boltpay/bolt-js` and keep the
-same initialization and selection code. Use one entry point per application.
-Each additional feature needs its own setup and permissions.
 
 #### TypeScript Types
 
