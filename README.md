@@ -10,6 +10,8 @@ Build a storefront that can change one card, or add Bolt payments to a game. Cho
 
 ## Try Familiar locally
 
+![A valid, permitted return visit shows Trail jacket. All other visits keep Outerwear.](docs/selector.png)
+
 **Developer preview on this branch.** No account, API key or live customer data required. The example uses this repository's build, not the package currently on npm.
 
 From the repository root with Node 24 and npm, run the following commands. Use a clean checkout so the install cannot change another project's dependencies.
