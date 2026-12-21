@@ -3,7 +3,7 @@ import { generatePaymentLink, getPaymentLink } from './bolt'
 
 // Initialize the Bolt SDK
 BoltSDK.initialize({
-  gameId: 'com.knights-of-valor.game',
+  appId: 'com.knights-of-valor.game',
   publishableKey: import.meta.env.BOLT_PUBLISHABLE_KEY,
   environment: 'development',
 })

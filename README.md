@@ -130,13 +130,15 @@ You will need to bring your own backend server to complete integration.
 #### Initialize the SDK
 
 Every call below assumes the SDK has been initialized once at startup. `initialize` throws if
-either `gameId` or `publishableKey` is missing.
+the application ID or publishable key is missing. Existing integrations can keep
+`gameId` as a legacy alias. If you provide both IDs, they must match. Existing
+gaming requests continue to send `game_id`.
 
 ```ts
 import { BoltSDK } from '@boltpay/bolt-js'
 
 await BoltSDK.initialize({
-  gameId: 'your-game-id',
+  appId: 'your-app-id',
   publishableKey: 'your-publishable-key',
 })
 ```
