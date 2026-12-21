@@ -15,6 +15,10 @@
       "import": "./build/dist/bolt.js",
       "types": "./build/dist/index.d.ts"
     },
+    "./familiar": {
+      "types": "./build/dist/familiar.d.ts",
+      "import": "./build/dist/familiar.js"
+    },
     "./dist/": {
       "import": "./build/dist/"
     }
@@ -24,7 +28,7 @@
     "dev:client": "vite --host",
     "dev:server": "tsx --watch server/index.ts",
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
-    "build": "rimraf build/**/* && tsc && vite build && dts-bundle-generator -o ./build/dist/index.d.ts ./src/index.ts && copyfiles ./package.json build",
+    "build": "rimraf build/**/* && tsc && vite build && vite build --mode familiar && dts-bundle-generator -o ./build/dist/familiar.d.ts ./src/familiar.ts && dts-bundle-generator -o ./build/dist/index.d.ts ./src/index.ts && copyfiles ./package.json build",
     "test": "vitest",
     "test:coverage": "vitest --coverage",
     "lint:scripts": "eslint . --ext .ts",

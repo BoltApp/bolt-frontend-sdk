@@ -1,6 +1,5 @@
-import { BoltConfig } from './config'
+import { createCore, type CoreSDK } from './core'
 import { EventEmitter } from './utils/event-emitter'
-import { InitializationOptions } from './types/config'
 import { BoltAction } from './types/actions'
 import {
   createGamingNamespace,
@@ -14,36 +13,26 @@ import {
 /**
  * Main implementation of the Bolt Frontend SDK
  */
-export type BoltSDKType = {
-  initialize: (initArgs: InitializationOptions) => Promise<void>
+export type BoltSDKType = CoreSDK & {
   on: <T extends BoltAction['type']>(
     eventName: T,
     listener: (data: Extract<BoltAction, { type: T }>['payload']) => void
   ) => () => void
   user: UserNamespace
   gaming: GamingNamespace
-  readonly debug: {
-    version: string
-  }
 }
 
 export function createBoltSDK(): BoltSDKType {
   const eventEmitter = new EventEmitter<BoltAction>()
-  let config: BoltConfig
+  const { sdk, getConfig } = createCore()
 
   return {
-    async initialize(initArgs: InitializationOptions) {
-      config = new BoltConfig(initArgs)
-    },
-
+    ...sdk,
     on(eventName: BoltAction['type'], listener: (data: any) => void) {
       return eventEmitter.on(eventName, listener)
     },
 
-    get debug() {
-      return { version: __SDK_VERSION__ }
-    },
     user: createUserNamespace(),
-    gaming: createGamingNamespace(eventEmitter, () => config),
+    gaming: createGamingNamespace(eventEmitter, getConfig),
   }
 }
