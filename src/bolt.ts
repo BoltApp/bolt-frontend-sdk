@@ -1,6 +1,6 @@
 import { BoltConfig } from './config'
 import { EventEmitter } from './utils/event-emitter'
-import { InitArgs } from './types/config'
+import { InitializationOptions } from './types/config'
 import { BoltAction } from './types/actions'
 import {
   createGamingNamespace,
@@ -15,7 +15,7 @@ import {
  * Main implementation of the Bolt Frontend SDK
  */
 export type BoltSDKType = {
-  initialize: (initArgs: InitArgs) => Promise<void>
+  initialize: (initArgs: InitializationOptions) => Promise<void>
   on: <T extends BoltAction['type']>(
     eventName: T,
     listener: (data: Extract<BoltAction, { type: T }>['payload']) => void
@@ -32,13 +32,7 @@ export function createBoltSDK(): BoltSDKType {
   let config: BoltConfig
 
   return {
-    async initialize(initArgs: InitArgs) {
-      if (initArgs.publishableKey == null) {
-        throw new Error('publishableKey is required to initialize Bolt SDK')
-      }
-      if (initArgs.gameId == null) {
-        throw new Error('gameId is required to initialize Bolt SDK')
-      }
+    async initialize(initArgs: InitializationOptions) {
       config = new BoltConfig(initArgs)
     },
 

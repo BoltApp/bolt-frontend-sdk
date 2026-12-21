@@ -2,7 +2,7 @@ import type { GetPaymentLinkResponse } from '@/types/endpoints'
 import { AdOptions, PreloadedAd } from '@/types/ads'
 import { DeviceUtils } from '@/utils/device'
 
-import { BoltConfig } from '../../config'
+import { BoltConfig, getAdUrl } from '../../config'
 import { EventEmitter } from '../../utils/event-emitter'
 import { logger } from '../../utils/logger'
 import { PaymentLinkSessions } from './sessions'
@@ -102,7 +102,7 @@ export function createGamingNamespace(
 
     openAd: async (options = {}) => {
       const config = getConfig()
-      const adLink = config.getAdUrl()
+      const adLink = getAdUrl(config.environment)
 
       try {
         const preloadedAd = preloadAd(options)
@@ -154,11 +154,11 @@ export function createGamingNamespace(
       )
     }
 
-    const adLink = config.getAdUrl()
+    const adLink = getAdUrl(config.environment)
     const queryParams = new URLSearchParams({
       publishable_key: config.publishableKey,
       client_device_id: DeviceUtils.getDeviceId(),
-      game_id: config.gameId,
+      game_id: config.appId,
       sdk: `js-${__SDK_VERSION__}`,
     })
     const adUrl = `${adLink}?${queryParams.toString()}`

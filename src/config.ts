@@ -1,15 +1,26 @@
-import { Environment, InitArgs } from './types/config'
+import { Environment, InitializationOptions } from './types/config'
 
 /**
  * Configuration class for Bolt SDK settings
  */
 export class BoltConfig {
-  public gameId: string
+  public readonly appId: string
   public publishableKey: string
   public environment: Environment
 
-  constructor(initArgs: InitArgs) {
-    this.gameId = initArgs.gameId
+  constructor(initArgs: InitializationOptions) {
+    const { appId, gameId, publishableKey } = initArgs
+    if (typeof publishableKey !== 'string' || !publishableKey.trim()) {
+      throw new Error('publishableKey is required to initialize Bolt SDK')
+    }
+    if (appId != null && gameId != null && appId !== gameId) {
+      throw new Error('appId and gameId must match')
+    }
+    const id = appId ?? gameId
+    if (typeof id !== 'string' || !id.trim()) {
+      throw new Error('appId is required to initialize Bolt SDK')
+    }
+    this.appId = id
     this.publishableKey = initArgs.publishableKey
     this.environment = initArgs.environment ?? 'production'
   }
@@ -40,17 +51,17 @@ export class BoltConfig {
   public isStaging(): boolean {
     return this.environment === 'staging'
   }
+}
 
-  public getAdUrl(): string {
-    switch (this.environment) {
-      case 'development':
-      case 'staging':
-        return 'https://play.staging-bolt.com'
-      case 'sandbox':
-        return 'https://play.sandbox-bolt.com'
-      case 'production':
-      default:
-        return 'https://play.boltapp.com'
-    }
+export function getAdUrl(environment: Environment): string {
+  switch (environment) {
+    case 'development':
+    case 'staging':
+      return 'https://play.staging-bolt.com'
+    case 'sandbox':
+      return 'https://play.sandbox-bolt.com'
+    case 'production':
+    default:
+      return 'https://play.boltapp.com'
   }
 }

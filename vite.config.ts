@@ -20,7 +20,7 @@ export default defineConfig(({ command, mode }) => {
   const serverPort = parseInt(env.SERVER_PORT || '3001', 10)
   console.log(`Client running on port: ${clientPort}`)
 
-  const isServe = command === 'serve'
+  const isServe = command === 'serve' && !process.env.VITEST
 
   return {
     base: './',

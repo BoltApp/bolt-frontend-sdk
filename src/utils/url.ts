@@ -14,7 +14,7 @@ export const UrlUtils = {
 
     // Add game id and publishable key
     if (!url.searchParams.has('game_id')) {
-      url.searchParams.set('game_id', config.gameId)
+      url.searchParams.set('game_id', config.appId)
     }
 
     if (!url.searchParams.has('publishable_key')) {
