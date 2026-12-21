@@ -143,6 +143,40 @@ await BoltSDK.initialize({
 })
 ```
 
+#### Familiar storefront preview
+
+For a smaller browser build, import only the Familiar entry point. This local
+preview chooses from approved cards supplied by your app. It does not perform
+recognition, persist a profile or create a charge.
+
+```ts
+import { BoltSDK } from '@boltpay/bolt-js/familiar'
+
+await BoltSDK.initialize({
+  appId: 'your-app-id',
+  publishableKey: 'your-publishable-key',
+})
+
+const card = BoltSDK.familiar.select({
+  original: { image: 'ridge', title: 'Outerwear', subtitle: 'See all styles' },
+  variants: {
+    trail: { image: 'jacket', title: 'Trail jacket', subtitle: 'See sizes' },
+  },
+  permitted: privacy.allowsPersonalization(),
+  decision: approvedStoreDecision,
+})
+```
+
+The merchant supplies the privacy adapter and a short-lived decision with
+`appId`, `variant` and `expiresAtMs` (Unix milliseconds). Check permission before
+obtaining a decision. On withdrawal or expiry, restore the original immediately.
+Render plain text and map image keys to approved assets. Server-side authorization
+and shop isolation are required independently of this display helper.
+
+To add the full SDK, replace the import with `@boltpay/bolt-js` and keep the
+same initialization and selection code. Use one entry point per application.
+Each additional feature needs its own setup and permissions.
+
 #### TypeScript Types
 
 `BoltSDK` is the package's only value export. Everything else is a type:

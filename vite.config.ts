@@ -21,6 +21,7 @@ export default defineConfig(({ command, mode }) => {
   console.log(`Client running on port: ${clientPort}`)
 
   const isServe = command === 'serve' && !process.env.VITEST
+  const familiar = mode === 'familiar'
 
   return {
     base: './',
@@ -34,11 +35,15 @@ export default defineConfig(({ command, mode }) => {
       : {}),
     build: {
       outDir: './build/dist',
+      emptyOutDir: !familiar,
       lib: {
-        entry: path.resolve(__dirname, 'src/index.ts'),
+        entry: path.resolve(
+          __dirname,
+          familiar ? 'src/familiar.ts' : 'src/index.ts'
+        ),
         name: 'BoltSDK',
-        formats,
-        fileName: format => fileName[format],
+        formats: familiar ? ['es'] : formats,
+        fileName: format => (familiar ? 'familiar.js' : fileName[format]),
       },
     },
     define: {
